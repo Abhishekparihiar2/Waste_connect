@@ -5,9 +5,10 @@ import Navigation from "@/components/navigation";
 import SearchFilters from "@/components/search-filters";
 import ListingCard from "@/components/listing-card";
 import Footer from "@/components/footer";
+import { ListingMap } from "@/components/map/listing-map";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List, MapIcon } from "lucide-react";
 import type { ListingWithDetails } from "@shared/schema";
 
 interface SearchParams {
@@ -18,6 +19,9 @@ interface SearchParams {
   maxPrice?: string;
   condition?: string;
   isFree?: string;
+  latitude?: string;
+  longitude?: string;
+  radius?: string;
   page?: string;
   limit?: string;
 }
@@ -25,7 +29,8 @@ interface SearchParams {
 export default function Search() {
   const [location] = useLocation();
   const [searchParams, setSearchParams] = useState<SearchParams>({});
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid');
+  const [selectedListingId, setSelectedListingId] = useState<string>();
   const [currentPage, setCurrentPage] = useState(1);
 
   // Parse URL search params
@@ -147,7 +152,7 @@ export default function Search() {
                     variant={viewMode === 'grid' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setViewMode('grid')}
-                    className="rounded-r-none"
+                    className="rounded-r-none border-r-0"
                     data-testid="button-grid-view"
                   >
                     <LayoutGrid className="w-4 h-4" />
@@ -156,10 +161,19 @@ export default function Search() {
                     variant={viewMode === 'list' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setViewMode('list')}
-                    className="rounded-l-none"
+                    className="rounded-none border-r-0"
                     data-testid="button-list-view"
                   >
                     <List className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant={viewMode === 'map' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('map')}
+                    className="rounded-l-none"
+                    data-testid="button-map-view"
+                  >
+                    <MapIcon className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
@@ -178,8 +192,38 @@ export default function Search() {
               </div>
             )}
 
-            {/* Search Results Grid */}
-            {!isLoading && listings.length > 0 && (
+            {/* Map View */}
+            {!isLoading && viewMode === 'map' && (
+              <div className="space-y-6">
+                <ListingMap
+                  listings={listings}
+                  selectedListingId={selectedListingId}
+                  onListingSelect={(listing) => setSelectedListingId(listing.id)}
+                  height="600px"
+                  className="w-full"
+                />
+                
+                {/* Selected listing details */}
+                {selectedListingId && (
+                  <div className="border-t border-border pt-6">
+                    <h3 className="text-lg font-semibold mb-4">Selected Listing</h3>
+                    {(() => {
+                      const selectedListing = listings.find((l: ListingWithDetails) => l.id === selectedListingId);
+                      return selectedListing ? (
+                        <ListingCard 
+                          listing={selectedListing}
+                          layout="list"
+                          data-testid={`card-selected-listing-${selectedListing.id}`}
+                        />
+                      ) : null;
+                    })()}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Search Results Grid/List */}
+            {!isLoading && viewMode !== 'map' && listings.length > 0 && (
               <div className={`grid gap-6 mb-8 ${
                 viewMode === 'grid' 
                   ? 'grid-cols-1 md:grid-cols-2' 
@@ -212,8 +256,8 @@ export default function Search() {
               </div>
             )}
 
-            {/* Pagination */}
-            {!isLoading && totalPages > 1 && (
+            {/* Pagination - hidden in map view */}
+            {!isLoading && viewMode !== 'map' && totalPages > 1 && (
               <div className="flex items-center justify-between">
                 <div className="text-sm text-muted-foreground">
                   Showing {((currentPage - 1) * 20) + 1}-{Math.min(currentPage * 20, total)} of {total} results

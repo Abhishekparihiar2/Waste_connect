@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
+import { LocationSearch } from "@/components/map/location-search";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Category } from "@shared/schema";
 
@@ -64,11 +65,23 @@ export default function SearchFilters({ searchParams, onFilterChange }: SearchFi
   };
 
   const handleLocationChange = (location: string) => {
-    onFilterChange({ location: location || undefined });
+    onFilterChange({ 
+      location: location || undefined,
+      latitude: undefined,
+      longitude: undefined 
+    });
   };
 
-  const handleDistanceChange = (distance: string) => {
-    onFilterChange({ distance });
+  const handleLocationSelect = (locationData: { lat: number; lng: number; address: string }) => {
+    onFilterChange({ 
+      location: locationData.address,
+      latitude: locationData.lat.toString(),
+      longitude: locationData.lng.toString()
+    });
+  };
+
+  const handleDistanceChange = (radius: string) => {
+    onFilterChange({ radius });
   };
 
   const handleCategoryChange = (categoryId: string, checked: boolean) => {
@@ -112,6 +125,9 @@ export default function SearchFilters({ searchParams, onFilterChange }: SearchFi
   const clearAllFilters = () => {
     onFilterChange({
       location: undefined,
+      latitude: undefined,
+      longitude: undefined,
+      radius: undefined,
       categoryId: undefined,
       minPrice: undefined,
       maxPrice: undefined,
@@ -151,51 +167,55 @@ export default function SearchFilters({ searchParams, onFilterChange }: SearchFi
       >
         <div className="space-y-3">
           <div>
-            <Label htmlFor="location-input" className="text-sm font-medium">
-              Enter city or zip code
+            <Label className="text-sm font-medium mb-2 block">
+              Search by location
             </Label>
-            <Input
-              id="location-input"
-              type="text"
-              placeholder="e.g., San Francisco, CA"
-              value={searchParams.location || ''}
-              onChange={(e) => handleLocationChange(e.target.value)}
-              className="mt-1"
-              data-testid="input-location"
+            <LocationSearch
+              onLocationSelect={handleLocationSelect}
+              placeholder="Search for city, zip code, or address..."
+              className="w-full"
             />
+            {searchParams.location && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Searching near: {searchParams.location}
+              </p>
+            )}
           </div>
-          <div>
-            <Label className="text-sm font-medium mb-2 block">Distance</Label>
-            <RadioGroup
-              value={searchParams.distance || '25'}
-              onValueChange={handleDistanceChange}
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="5" id="distance-5" data-testid="radio-distance-5" />
-                <Label htmlFor="distance-5" className="text-sm text-muted-foreground">
-                  Within 5 miles
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="25" id="distance-25" data-testid="radio-distance-25" />
-                <Label htmlFor="distance-25" className="text-sm text-muted-foreground">
-                  Within 25 miles
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="50" id="distance-50" data-testid="radio-distance-50" />
-                <Label htmlFor="distance-50" className="text-sm text-muted-foreground">
-                  Within 50 miles
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="100" id="distance-100" data-testid="radio-distance-100" />
-                <Label htmlFor="distance-100" className="text-sm text-muted-foreground">
-                  Within 100 miles
-                </Label>
-              </div>
-            </RadioGroup>
-          </div>
+          
+          {searchParams.latitude && searchParams.longitude && (
+            <div>
+              <Label className="text-sm font-medium mb-2 block">Search radius</Label>
+              <RadioGroup
+                value={searchParams.radius || '25'}
+                onValueChange={handleDistanceChange}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="5" id="radius-5" data-testid="radio-radius-5" />
+                  <Label htmlFor="radius-5" className="text-sm text-muted-foreground">
+                    Within 5 miles
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="25" id="radius-25" data-testid="radio-radius-25" />
+                  <Label htmlFor="radius-25" className="text-sm text-muted-foreground">
+                    Within 25 miles
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="50" id="radius-50" data-testid="radio-radius-50" />
+                  <Label htmlFor="radius-50" className="text-sm text-muted-foreground">
+                    Within 50 miles
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="100" id="radius-100" data-testid="radio-radius-100" />
+                  <Label htmlFor="radius-100" className="text-sm text-muted-foreground">
+                    Within 100 miles
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+          )}
         </div>
       </FilterSection>
 
@@ -206,7 +226,7 @@ export default function SearchFilters({ searchParams, onFilterChange }: SearchFi
         onToggle={() => toggleSection('category')}
       >
         <div className="space-y-2">
-          {categories?.map((category: Category) => (
+          {(categories || []).map((category: Category) => (
             <div key={category.id} className="flex items-center space-x-2">
               <Checkbox
                 id={`category-${category.id}`}
