@@ -31,7 +31,7 @@ type FormData = z.infer<typeof formSchema>;
 interface CreateListingFormProps {
   onSuccess?: (listing: any) => void;
   onCancel?: () => void;
-  initialData?: Partial<FormData>;
+  initialData?: Partial<FormData> & { id?: string };
   submitButtonText?: string;
   isEditing?: boolean;
 }
@@ -55,7 +55,7 @@ export default function CreateListingForm({
       title: "",
       description: "",
       categoryId: "",
-      quantity: "",
+      quantity: null,
       condition: "",
       price: "",
       location: "",
@@ -76,14 +76,40 @@ export default function CreateListingForm({
     mutationFn: async (data: FormData) => {
       const listingData = {
         ...data,
-        photos: uploadedPhotos,
+        photos: [], // Don't include upload URLs in listing data
         price: data.isFree ? undefined : data.price,
       };
       
-      const endpoint = isEditing && initialData.id ? `/api/listings/${initialData.id}` : '/api/listings';
+      const endpoint = isEditing && initialData?.id ? `/api/listings/${initialData.id}` : '/api/listings';
       const method = isEditing ? 'PUT' : 'POST';
       
-      return await apiRequest(method, endpoint, listingData);
+      const response = await apiRequest(method, endpoint, listingData);
+      const result = await response.json();
+      
+      // If we have uploaded photos, finalize them after listing creation/update
+      if (uploadedPhotos.length > 0) {
+        const listingId = result.id;
+        
+        try {
+          const photoResponse = await apiRequest('PUT', `/api/listings/${listingId}/photos`, {
+            photoUrls: uploadedPhotos
+          });
+          const photoResult = await photoResponse.json();
+          
+          // Update the listing result with finalized photo paths
+          result.photos = photoResult.objectPaths;
+        } catch (photoError) {
+          console.error('Error finalizing photos:', photoError);
+          // Continue with listing creation success, but warn about photos
+          toast({
+            title: "Listing created, but photo processing failed",
+            description: "Your listing was created successfully, but some photos may not display correctly.",
+            variant: "destructive",
+          });
+        }
+      }
+      
+      return result;
     },
     onSuccess: (data) => {
       toast({
@@ -134,8 +160,6 @@ export default function CreateListingForm({
     setIsUploadingPhotos(true);
 
     try {
-      // In a real implementation, you would upload to a file storage service
-      // For now, we'll simulate the upload process and use placeholder URLs
       const newPhotos: string[] = [];
       
       for (let i = 0; i < files.length; i++) {
@@ -161,21 +185,44 @@ export default function CreateListingForm({
           continue;
         }
         
-        // Create a data URL for preview (in production, upload to cloud storage)
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          if (e.target?.result) {
-            newPhotos.push(e.target.result as string);
-            
-            // Update photos when all files are processed
-            if (newPhotos.length === Math.min(files.length, 5 - uploadedPhotos.length)) {
-              setUploadedPhotos(prev => [...prev, ...newPhotos]);
-            }
+        try {
+          // Get upload URL from backend
+          const uploadResponse = await apiRequest('POST', '/api/objects/upload');
+          const { uploadURL } = await uploadResponse.json();
+          
+          // Upload file directly to object storage
+          const uploadResult = await fetch(uploadURL, {
+            method: 'PUT',
+            body: file,
+            headers: {
+              'Content-Type': file.type,
+            },
+          });
+          
+          if (!uploadResult.ok) {
+            throw new Error(`Upload failed: ${uploadResult.statusText}`);
           }
-        };
-        reader.readAsDataURL(file);
+          
+          // Store the upload URL for finalization later
+          newPhotos.push(uploadURL);
+          
+        } catch (uploadError) {
+          console.error('Error uploading file:', uploadError);
+          toast({
+            title: "Upload failed",
+            description: `Failed to upload ${file.name}. Please try again.`,
+            variant: "destructive",
+          });
+        }
       }
+      
+      // Update photos with successfully uploaded URLs
+      if (newPhotos.length > 0) {
+        setUploadedPhotos(prev => [...prev, ...newPhotos]);
+      }
+      
     } catch (error) {
+      console.error('Error in file upload:', error);
       toast({
         title: "Upload failed",
         description: "Failed to upload photos. Please try again.",
@@ -258,7 +305,7 @@ export default function CreateListingForm({
                         {categoriesLoading ? (
                           <SelectItem value="" disabled>Loading categories...</SelectItem>
                         ) : (
-                          categories?.map((category: Category) => (
+                          (categories || []).map((category: Category) => (
                             <SelectItem key={category.id} value={category.id}>
                               {category.name}
                             </SelectItem>

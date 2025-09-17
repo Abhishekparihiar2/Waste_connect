@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertListingSchema, insertMessageSchema, insertConversationSchema } from "@shared/schema";
 import { z } from "zod";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -280,6 +282,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching stats:", error);
       res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  // Object Storage routes for file uploads
+  
+  // Serve public objects (listing photos)
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Serve objects (both public and private with ACL protection)
+  app.get("/objects/:objectPath(*)", async (req: any, res) => {
+    // Extract user ID if authenticated, but don't require authentication
+    const userId = req.user?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(
+        req.path,
+      );
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Get upload URL for object entities
+  app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  // Update listing photos after upload
+  app.put("/api/listings/:id/photos", isAuthenticated, async (req: any, res) => {
+    if (!req.body.photoUrls || !Array.isArray(req.body.photoUrls)) {
+      return res.status(400).json({ error: "photoUrls array is required" });
+    }
+
+    const userId = req.user?.claims?.sub;
+    const { id } = req.params;
+
+    try {
+      // Check if user owns the listing
+      const existingListing = await storage.getListingById(id);
+      if (!existingListing) {
+        return res.status(404).json({ message: "Listing not found" });
+      }
+      
+      if (existingListing.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to update this listing" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const normalizedPaths: string[] = [];
+
+      // Set ACL policy for each uploaded photo and normalize paths
+      for (const photoUrl of req.body.photoUrls) {
+        const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+          photoUrl,
+          {
+            owner: userId,
+            visibility: "public", // Material listing photos should be public
+          },
+        );
+        normalizedPaths.push(objectPath);
+      }
+
+      // Update the listing with the normalized photo paths
+      const updatedListing = await storage.updateListing(id, {
+        photos: normalizedPaths,
+      });
+
+      res.status(200).json({
+        objectPaths: normalizedPaths,
+        listing: updatedListing,
+      });
+    } catch (error) {
+      console.error("Error updating listing photos:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
