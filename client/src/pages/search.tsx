@@ -45,8 +45,16 @@ export default function Search() {
     document.title = "Search Materials - WasteConnect";
   }, []);
 
+  // Construct query string from search params
+  const queryString = new URLSearchParams();
+  Object.entries(searchParams).forEach(([key, value]) => {
+    if (value) queryString.set(key, value);
+  });
+  
+  const apiUrl = `/api/listings${queryString.toString() ? `?${queryString.toString()}` : ''}`;
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ['/api/listings', searchParams],
+    queryKey: [apiUrl],
     enabled: true,
   });
 

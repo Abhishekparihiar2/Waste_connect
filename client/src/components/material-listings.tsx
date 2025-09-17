@@ -7,7 +7,7 @@ import type { ListingWithDetails } from "@shared/schema";
 
 export default function MaterialListings() {
   const { data, isLoading } = useQuery({
-    queryKey: ['/api/listings', { limit: '6' }],
+    queryKey: ['/api/listings?limit=6'],
   });
 
   const listings = data?.listings || [];
