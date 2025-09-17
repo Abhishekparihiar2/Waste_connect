@@ -92,7 +92,7 @@ export default function Navigation() {
             Sign In
           </Button>
         </a>
-        <a href="/api/login">
+        <a href="/api/login?redirectTo=/create-listing">
           <Button size="sm" data-testid="button-list-materials">
             List Materials
           </Button>

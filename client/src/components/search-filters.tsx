@@ -53,7 +53,7 @@ export default function SearchFilters({ searchParams, onFilterChange }: SearchFi
     condition: true,
   });
 
-  const { data: categories } = useQuery({
+  const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
   });
 

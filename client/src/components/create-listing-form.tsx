@@ -303,7 +303,7 @@ export default function CreateListingForm({
                       </FormControl>
                       <SelectContent>
                         {categoriesLoading ? (
-                          <SelectItem value="" disabled>Loading categories...</SelectItem>
+                          <SelectItem value="loading" disabled>Loading categories...</SelectItem>
                         ) : (
                           (categories || []).map((category: Category) => (
                             <SelectItem key={category.id} value={category.id}>
