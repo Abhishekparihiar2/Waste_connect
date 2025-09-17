@@ -473,16 +473,15 @@ export default function CreateListingForm({
                     disabled={uploadedPhotos.length >= 5 || isUploadingPhotos}
                     data-testid="input-photos"
                   />
-                  <label htmlFor="photo-upload">
-                    <Button 
-                      type="button" 
-                      variant="outline"
-                      disabled={uploadedPhotos.length >= 5 || isUploadingPhotos}
-                      data-testid="button-upload-photos"
-                    >
-                      {isUploadingPhotos ? "Uploading..." : "Choose Files"}
-                    </Button>
-                  </label>
+                  <Button 
+                    type="button" 
+                    variant="outline"
+                    disabled={uploadedPhotos.length >= 5 || isUploadingPhotos}
+                    onClick={() => document.getElementById('photo-upload')?.click()}
+                    data-testid="button-upload-photos"
+                  >
+                    {isUploadingPhotos ? "Uploading..." : "Choose Files"}
+                  </Button>
                 </div>
               </div>
               
