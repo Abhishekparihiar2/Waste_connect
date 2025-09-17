@@ -361,16 +361,15 @@ export default function CreateListing() {
                         disabled={uploadedPhotos.length >= 5}
                         data-testid="input-photos"
                       />
-                      <label htmlFor="photo-upload">
-                        <Button 
-                          type="button" 
-                          variant="outline"
-                          disabled={uploadedPhotos.length >= 5}
-                          data-testid="button-upload-photos"
-                        >
-                          Choose Files
-                        </Button>
-                      </label>
+                      <Button 
+                        type="button" 
+                        variant="outline"
+                        disabled={uploadedPhotos.length >= 5}
+                        onClick={() => document.getElementById('photo-upload')?.click()}
+                        data-testid="button-upload-photos"
+                      >
+                        Choose Files
+                      </Button>
                     </div>
                   </div>
                   

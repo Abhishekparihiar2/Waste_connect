@@ -22,6 +22,7 @@ function Router() {
         <>
           <Route path="/" component={Landing} />
           <Route path="/search" component={Search} />
+          <Route path="/create-listing" component={CreateListing} />
           <Route path="/listings/:slug" component={ListingDetail} />
         </>
       ) : (
