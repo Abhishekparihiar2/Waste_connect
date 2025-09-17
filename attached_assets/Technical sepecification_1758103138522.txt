@@ -1,0 +1,289 @@
+Here is a comprehensive and integrated Scope of Work (SOW) document for the WasteConnect website development project. This SOW combines the core project requirements with the specific SEO and user-centric features discussed, providing a complete and detailed plan for the development team.
+
+Scope of Work: WasteConnect - Construction Material Exchange Platform
+
+Project Name: WasteConnect
+Client: [Client Name/Company Name]
+Date: September 17, 2025
+Version: 1.0
+
+1. Executive Summary
+
+This document outlines the complete scope of work for the design, development, and launch of the WasteConnect web application. The platform's primary goal is to facilitate a circular economy in the construction industry by providing a marketplace for the exchange of surplus construction materials and waste. The initial scope focuses on building a Minimum Viable Product (MVP) with core functionalities and a strong foundation for SEO to ensure organic growth.
+
+2. Project Objectives
+
+    To develop a user-friendly, secure, and fully functional web platform.
+
+    To enable "Material Owners" to list surplus materials and "Material Seekers" to find and access these listings through efficient search and filtering.
+
+    To integrate essential SEO best practices to ensure discoverability by search engines.
+
+    To deliver a robust, scalable, and maintainable application ready for future enhancements.
+
+3. In-Scope Features & Functionality
+
+3.1 User Management
+
+    User Registration & Login: A standard registration process with email and password, and a "forgot password" function.
+
+    User Profiles: A dashboard for users to manage their profiles, view their listings, and access their messages.
+
+    Authentication & Security: Implementation of secure login protocols (e.g., OAuth, JWT) and data encryption to protect user information.
+
+3.2 Material Listings (Core Functionality)
+
+    Create a Listing: A multi-step form for users to post new material listings, including:
+
+        Material Details: Name, category (e.g., Concrete, Wood, Metal), detailed description.
+
+        Quantity & Condition: A field for quantity and a dropdown for material condition (e.g., Used, Reclaimed).
+
+        Visuals: The ability to upload up to 5 high-resolution images.
+
+        Location: A mandatory field for the material's location, integrated with a map API (e.g., Google Maps) for visual representation.
+
+        Pricing: An optional field for price (can be set as "Free").
+
+    View & Manage Listings: A user-specific dashboard where Material Owners can view, edit, mark as sold, or delete their listings.
+
+    Flag/Report System: A simple mechanism for users to report inappropriate or fraudulent listings.
+
+3.3 Search & Filtering
+
+    Robust Search Bar: A prominent search bar on the homepage and across the site for keyword-based searches.
+
+    Advanced Filters: A comprehensive set of filters to refine search results, including:
+
+        Location: Filtering by distance from the user's current location or a specified city (e.g., "within 50 km of Jaipur").
+
+        Material Category: A hierarchical filter based on the material type.
+
+        Quantity: Filtering by minimum or maximum quantity.
+
+        Price: Filtering by price range or "Free" materials.
+
+        Date Posted: Sorting by newest or oldest listings.
+
+3.4 Communication
+
+    Internal Messaging System: A private, secure messaging system enabling Material Seekers to contact Material Owners directly from the listing page without revealing personal email addresses.
+
+3.5 Technical SEO & On-Page Optimization
+
+    SEO-Friendly URLs: Implementation of clean, readable, and keyword-rich URL structures for listings and search pages.
+
+    Dynamic Metadata: Automated generation of unique and descriptive <title> tags and <meta description> for every single listing and category page.
+
+    Structured Data (Schema Markup): Implementation of Product, Offer, BreadcrumbList, and Organization schemas to enhance search engine visibility and rich snippets.
+
+    XML Sitemap: Automated creation and periodic updating of an XML sitemap for efficient indexing of all listings by search engines.
+
+    Canonical Tags: Proper use of canonical tags to prevent duplicate content issues arising from filtered search results.
+
+    Image Optimization: Server-side image resizing and compression upon upload to ensure fast page load times.
+
+    Mobile Responsiveness: All pages and functionalities will be optimized for a seamless experience on all device types (desktop, tablet, mobile).
+
+4. Out-of-Scope Features
+
+The following features are explicitly excluded from this SOW and will be considered for future phases:
+
+    E-commerce & Payments: No payment gateway integration or direct financial transaction support. All transactions will be handled off-platform.
+
+    Bidding or Auction System: The platform will not support an auction-style format.
+
+    Logistics & Delivery: No integration with third-party delivery or logistics services.
+
+    Ratings & Reviews: A system for users to rate or review each other.
+
+    Advanced Analytics Dashboard: No detailed analytics for users (e.g., views on their listings).
+
+    Comprehensive Content Marketing: While content is SEO-friendly, a full content marketing strategy (blog, articles, etc.) is not included.
+
+    Push Notifications: No push notifications to user devices.
+
+5. Deliverables
+
+    Fully Functional Web Application: Deployed to a production environment.
+
+    Front-End & Back-End Source Code: Stored in a private Git repository.
+
+    Database Schema: A detailed diagram and documentation of the database structure.
+
+    Technical Documentation: API documentation and a brief architectural overview.
+
+    User Manual: A simple guide for end-users.
+
+    SEO Best Practices Guide: A document for the client on how to maintain and improve SEO.
+
+6. Assumptions & Dependencies
+
+    The client will provide all branding guidelines, logos, and initial content.
+
+    The client will be responsible for purchasing and managing the domain name and hosting.
+
+    All necessary third-party API keys (e.g., for maps) will be provided by the client.
+
+    Feedback will be consolidated and provided in a timely manner.
+
+Any changes or additions to this SOW must be formalized through a change request, which may impact the project timeline and budget.
+
+Now create a technical specification document for the website using next.js and related technologies. Please note that I am using Replit to develop this website.
+
+Technical Specification Document: WasteConnect
+
+This document details the technical architecture, technology stack, and development plan for the WasteConnect web application, leveraging Next.js and its ecosystem. This specification is tailored for development within the Replit environment.
+
+1. Technology Stack
+
+This project will use a modern, full-stack JavaScript technology stack to ensure performance, scalability, and a streamlined development experience.
+
+    Frontend & Framework: Next.js (App Router)
+
+        Reasoning: Provides server-side rendering (SSR), static site generation (SSG), and API routes, which are crucial for SEO and performance. The App Router provides a flexible, file-based routing system ideal for our needs.
+
+    Styling: Tailwind CSS
+
+        Reasoning: A utility-first CSS framework that enables rapid UI development and ensures consistent design without the overhead of writing custom CSS. It's highly performant and integrates seamlessly with Next.js.
+
+    Language: TypeScript
+
+        Reasoning: Adds static typing to JavaScript, reducing bugs and improving code quality, maintainability, and developer collaboration.
+
+    Backend & API: Next.js API Routes
+
+        Reasoning: We will use Next.js's built-in API Routes as a "Backend for Frontend" layer. This allows us to handle all data fetching and business logic within the same codebase, simplifying development and deployment within Replit.
+
+    Database: PostgreSQL via Replit's built-in database service.
+
+        Reasoning: Replit offers a fully-managed PostgreSQL database, which is a powerful and reliable relational database. This is a perfect fit for a structured data model involving users, listings, categories, and messages.
+
+    ORM (Object-Relational Mapper): Prisma
+
+        Reasoning: Prisma provides an elegant, type-safe way to interact with the database. It will automatically generate TypeScript types from the database schema, ensuring full end-to-end type safety from the database to the front-end.
+
+    Validation: Zod
+
+        Reasoning: A schema-first validation library that provides a type-safe way to validate user input and data, both on the front-end and back-end.
+
+2. Development Architecture
+
+2.1. Project Structure
+
+The project will follow a logical monorepo-like structure within the single Replit repository. This approach keeps related components and logic co-located.
+
+/
+├── app/                  // Next.js App Router for all pages and layouts
+│   ├── (public)/         // Route Group for public, SEO-friendly pages
+│   │   ├── page.tsx      // Homepage
+│   │   ├── materials/[category]/page.tsx // Filtered search results
+│   │   ├── listings/[slug]/page.tsx   // Individual material listing page
+│   ├── (auth)/           // Route Group for authentication pages
+│   │   ├── login/page.tsx
+│   │   ├── signup/page.tsx
+│   ├── (dashboard)/      // Route Group for authenticated user pages
+│   │   ├── profile/page.tsx
+│   │   ├── listings/page.tsx
+│   ├── api/              // Next.js API Routes for backend logic
+│   │   ├── listings/route.ts
+│   │   ├── users/route.ts
+│   │   ├── messages/route.ts
+├── prisma/               // Prisma schema and migrations
+├── components/           // Reusable UI components
+├── lib/                  // Utility functions and server-side code
+│   ├── db.ts             // Prisma client instance
+│   ├── actions.ts        // Server Actions for database mutations
+├── styles/               // Tailwind CSS base styles
+├── public/               // Static assets (images, fonts, etc.)
+└── package.json          // Project dependencies and scripts
+
+2.2. Data Flow & Rendering Strategy
+
+    Public-facing Pages: The materials and listings pages will use Server-Side Rendering (SSR) to fetch data at request time. This ensures that search engine crawlers always get the most up-to-date content, which is crucial for SEO.
+
+    Authenticated Pages: The user dashboard and profile pages will primarily use Client-Side Rendering (CSR) with a combination of Next.js's Server Actions for form submissions and data mutations. This provides a dynamic, app-like user experience.
+
+2.3. API Design
+
+Instead of a REST API, we'll use Next.js Server Actions for all authenticated data mutations (creating a listing, sending a message, etc.). This approach simplifies the architecture, as it allows us to call server-side functions directly from the client without building a separate API layer.
+
+    API Routes will still be used for public data fetching, such as the initial search and filter results, to allow for flexible data access and potential future integrations.
+
+3. Database Schema (Prisma)
+
+The database schema will define the core entities of the application.
+Code snippet
+
+// prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  listings  Listing[]
+  messagesSent    Message[] @relation("SenderMessages")
+  messagesReceived Message[] @relation("ReceiverMessages")
+}
+
+model Listing {
+  id        Int      @id @default(autoincrement())
+  title     String
+  description String
+  category  String
+  quantity  String
+  location  String
+  photos    String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  senderId  Int
+  sender    User     @relation("SenderMessages", fields: [senderId], references: [id])
+  receiverId Int
+  receiver  User     @relation("ReceiverMessages", fields: [receiverId], references: [id])
+  listingId  Int
+  listing   Listing  @relation(fields: [listingId], references: [id])
+}
+
+4. Deployment & Hosting
+
+    Environment: Development will be carried out entirely on Replit.
+
+    Deployment: The application will be deployed using Replit's built-in "Autoscale" deployment feature, which is optimized for Next.js applications. This handles the build, scaling, and hosting process automatically.
+
+    Database Integration: The Replit-managed PostgreSQL database will be accessed via the DATABASE_URL environment variable, which is automatically configured by Replit.
+
+5. Development Plan & Workflow
+
+    Repository Setup: Initialize a new Next.js project on Replit with TypeScript and Tailwind CSS.
+
+    Prisma & Database: Set up Prisma, define the database schema, and run the first migration to create the tables.
+
+    Authentication: Develop the user registration, login, and profile pages using Next.js Server Actions for authentication logic.
+
+    Listing Creation: Build the form for creating new listings, with image uploads and map integration.
+
+    Data Fetching: Develop the logic to fetch listings and implement the search and filtering functionality.
+
+    SEO & Metadata: Implement the dynamic title tags, meta descriptions, and schema markup on all public-facing pages.
+
+    Messaging: Build the internal messaging system to allow users to communicate about specific listings.
+
+    Testing & Deployment: Conduct thorough testing and deploy the application to Replit's production environment.
